@@ -5,7 +5,8 @@
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
   <title>韓文闖關學習系統 - 手機優化版</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -44,10 +45,6 @@
       </div>
       
       <div class="flex items-center gap-2">
-        <!-- 開發者模式按鈕 -->
-        <button id="developerButton" onclick="toggleDeveloperMode()" title="切換開發者模式" aria-label="切換開發者模式" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition border border-transparent">
-          <i class="fa-solid fa-code"></i>
-        </button>
         <button onclick="toggleDevModeModal()" title="設定" aria-label="設定" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
           <i class="fa-solid fa-gear"></i>
         </button>
@@ -72,14 +69,14 @@
           階段 1
         </span>
         <div id="networkControl" class="hidden flex items-center gap-2 text-xs">
-          <span id="exampleSource" class="text-indigo-200 text-[10px]">尚未更新</span>
+          <span id="exampleSource" class="text-indigo-200 text-[10px]">內建例句</span>
           <span id="countdownTimer" class="font-mono font-bold text-amber-300">30:00</span>
           <button onclick="triggerNetworkUpdate()" title="更新外部韓文例句" aria-label="更新外部韓文例句" class="ml-1 w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
             <i class="fa-solid fa-arrows-rotate text-[10px]" id="refreshSpinner"></i>
           </button>
         </div>
       </div>
-      <h2 id="phaseTitle" class="text-base font-bold leading-tight">階段 1：韓文字母拼音總表 · 30 小時</h2>
+      <h2 id="phaseTitle" class="text-base font-bold leading-tight">階段 1：韓文字母拼音總表</h2>
     </div>
 
     <!-- 開發者模式選單 (Modal 形式) -->
@@ -148,7 +145,6 @@
   <script>
     let currentPhase = 1;
     let timerSeconds = 1800;
-    const PHASE_STUDY_HOURS = { 1: 30, 2: 150, 3: 300, 4: 400, 5: 200 };
     const PROGRESS_KEY = 'kr_app_phase_progress_v2';
     let progress = loadProgress();
     let developerMode = false;
@@ -168,6 +164,7 @@
     let testQuestions = [];
     let currentQuestionIdx = 0;
     let userScore = 0;
+    let answerLocked = false;
     const selectedExamples = { 1: null, 2: null, 3: null };
 
     // 階段 1：韓文字母拼音總表（19 個子音、21 個母音）
@@ -192,33 +189,33 @@
       { kana: 'ㅆ', romaji: 'ss', sound: '싸', word: '쓰다', reading: 'sseuda', meaning: '寫／苦' },
       { kana: 'ㅉ', romaji: 'jj', sound: '짜', word: '찌개', reading: 'jjigae', meaning: '韓式鍋物' },
       { kana: 'ㅏ', romaji: 'a', sound: '아', word: '아이', reading: 'ai', meaning: '孩子' },
+      { kana: 'ㅑ', romaji: 'ya', sound: '야', word: '야', reading: 'ya', meaning: '拼讀示範' },
       { kana: 'ㅓ', romaji: 'eo', sound: '어', word: '어머니', reading: 'eomeoni', meaning: '母親' },
+      { kana: 'ㅕ', romaji: 'yeo', sound: '여', word: '여', reading: 'yeo', meaning: '拼讀示範' },
       { kana: 'ㅗ', romaji: 'o', sound: '오', word: '오이', reading: 'oi', meaning: '黃瓜' },
+      { kana: 'ㅛ', romaji: 'yo', sound: '요', word: '요', reading: 'yo', meaning: '拼讀示範' },
       { kana: 'ㅜ', romaji: 'u', sound: '우', word: '우유', reading: 'uyu', meaning: '牛奶' },
+      { kana: 'ㅠ', romaji: 'yu', sound: '유', word: '유', reading: 'yu', meaning: '拼讀示範' },
       { kana: 'ㅡ', romaji: 'eu', sound: '으', word: '으', reading: 'eu', meaning: '拼讀示範' },
       { kana: 'ㅣ', romaji: 'i', sound: '이', word: '이름', reading: 'ireum', meaning: '名字' },
       { kana: 'ㅐ', romaji: 'ae', sound: '애', word: '애', reading: 'ae', meaning: '拼讀示範' },
-      { kana: 'ㅔ', romaji: 'e', sound: '에', word: '에', reading: 'e', meaning: '拼讀示範' },
-      { kana: 'ㅚ', romaji: 'oe', sound: '외', word: '외', reading: 'oe', meaning: '拼讀示範' },
-      { kana: 'ㅟ', romaji: 'wi', sound: '위', word: '위', reading: 'wi', meaning: '上面' },
-      { kana: 'ㅑ', romaji: 'ya', sound: '야', word: '야', reading: 'ya', meaning: '拼讀示範' },
-      { kana: 'ㅕ', romaji: 'yeo', sound: '여', word: '여', reading: 'yeo', meaning: '拼讀示範' },
-      { kana: 'ㅛ', romaji: 'yo', sound: '요', word: '요', reading: 'yo', meaning: '拼讀示範' },
-      { kana: 'ㅠ', romaji: 'yu', sound: '유', word: '유', reading: 'yu', meaning: '拼讀示範' },
       { kana: 'ㅒ', romaji: 'yae', sound: '얘', word: '얘', reading: 'yae', meaning: '這孩子／這個人' },
+      { kana: 'ㅔ', romaji: 'e', sound: '에', word: '에', reading: 'e', meaning: '拼讀示範' },
       { kana: 'ㅖ', romaji: 'ye', sound: '예', word: '예', reading: 'ye', meaning: '是（禮貌回應）' },
       { kana: 'ㅘ', romaji: 'wa', sound: '와', word: '와', reading: 'wa', meaning: '和／與' },
       { kana: 'ㅙ', romaji: 'wae', sound: '왜', word: '왜', reading: 'wae', meaning: '為什麼' },
+      { kana: 'ㅚ', romaji: 'oe', sound: '외', word: '외', reading: 'oe', meaning: '拼讀示範' },
       { kana: 'ㅝ', romaji: 'wo', sound: '워', word: '워', reading: 'wo', meaning: '拼讀示範' },
       { kana: 'ㅞ', romaji: 'we', sound: '웨', word: '웨', reading: 'we', meaning: '拼讀示範' },
+      { kana: 'ㅟ', romaji: 'wi', sound: '위', word: '위', reading: 'wi', meaning: '上面' },
       { kana: 'ㅢ', romaji: 'ui', sound: '의', word: '의', reading: 'ui', meaning: '的／所屬' }
     ];
     const phase1Groups = { 0: '基本子音（14）', 14: '雙子音（5）', 19: '基本母音（10）', 29: '複合母音（11）' };
 
     // 階段 2：基礎生活單字與發音習慣
     const phase2Data = [
-      { kana: '안녕하세요', romaji: 'annyeonghaseyo', word: '안녕하세요', reading: '안녕하세요', meaning: '您好 (禮貌體)' },
-      { kana: '감사합니다', romaji: 'gamsahamnida', word: '감사합니다', reading: '감사합니다', meaning: '謝謝 (正式)' },
+      { kana: '안녕하세요', romaji: 'annyeonghaseyo', word: '안녕하세요', reading: 'annyeonghaseyo', meaning: '您好 (禮貌體)' },
+      { kana: '감사합니다', romaji: 'gamsahamnida', word: '감사합니다', reading: 'gamsahamnida', meaning: '謝謝 (正式)' },
       { kana: '물', romaji: 'mul', word: '물', reading: 'mul', meaning: '水' },
       { kana: '밥', romaji: 'bap', word: '밥', reading: 'bap', meaning: '飯 / 食物' },
       { kana: '집', romaji: 'jip', word: '집', reading: 'jip', meaning: '家' },
@@ -236,23 +233,72 @@
 
     // 階段 3：基礎文法、語序與敬語系統 (SOV、해요體)
     const phase3Data = [
-      { kana: '저는 학생입니다.', romaji: 'jeoneun haksaengimnida', word: '저는 학생입니다.', reading: '學生', meaning: '我是學生 (正式)' },
-      { kana: '이것은 뭐예요?', romaji: 'igeoseun mwoyeyo?', word: '이것은 뭐예요?', reading: '什麼', meaning: '這個是什麼？' },
-      { kana: '사과를 먹어요.', romaji: 'sagwareul meogeoyo', word: '사과를 먹어요.', reading: '吃蘋果', meaning: '吃蘋果 (해요體)' },
-      { kana: '한국어를 공부해요.', romaji: 'hanguk-eureul gongbuhaeyo', word: '한국어를 공부해요.', reading: '學韓文', meaning: '學習韓文' },
-      { kana: '어디에 가요?', romaji: 'eodie gayo?', word: '어디에 가요?', reading: '去哪裡', meaning: '你要去哪裡？' },
-      { kana: '주말에 쉬어요.', romaji: 'jumare swieoyo', word: '주말에 쉬어요.', reading: '週末休息', meaning: '週末休息' },
-      { kana: '영화를 봐요.', romaji: 'yeonghwareul bwayo', word: '영화를 봐요.', reading: '看電影', meaning: '看電影' },
-      { kana: '커피를 마셔요.', romaji: 'keopireul masyeoyo', word: '커피를 마셔요.', reading: '喝咖啡', meaning: '喝咖啡' }
+      { kana: '저는 학생입니다.', romaji: 'jeoneun haksaengimnida', word: '저는 학생입니다.', reading: 'jeoneun haksaengimnida', meaning: '我是學生 (正式)' },
+      { kana: '이것은 뭐예요?', romaji: 'igeoseun mwoyeyo?', word: '이것은 뭐예요?', reading: 'igeoseun mwoyeyo?', meaning: '這個是什麼？' },
+      { kana: '사과를 먹어요.', romaji: 'sagwareul meogeoyo', word: '사과를 먹어요.', reading: 'sagwareul meogeoyo', meaning: '吃蘋果 (해요體)' },
+      { kana: '한국어를 공부해요.', romaji: 'hanguk-eureul gongbuhaeyo', word: '한국어를 공부해요.', reading: 'hanguk-eureul gongbuhaeyo', meaning: '學習韓文' },
+      { kana: '어디에 가요?', romaji: 'eodie gayo?', word: '어디에 가요?', reading: 'eodie gayo?', meaning: '你要去哪裡？' },
+      { kana: '주말에 쉬어요.', romaji: 'jumare swieoyo', word: '주말에 쉬어요.', reading: 'jumare swieoyo', meaning: '週末休息' },
+      { kana: '영화를 봐요.', romaji: 'yeonghwareul bwayo', word: '영화를 봐요.', reading: 'yeonghwareul bwayo', meaning: '看電影' },
+      { kana: '커피를 마셔요.', romaji: 'keopireul masyeoyo', word: '커피를 마셔요.', reading: 'keopireul masyeoyo', meaning: '喝咖啡' }
     ];
 
-    let dynamicPhase4Data = [];
-    let dynamicPhase5Data = [];
+    // 階段 4、5 的內建例句：離線或 Tatoeba 無法連線時使用，線上例句會排在這些句子前面。
+    const builtinPhase4 = [
+      { jp: '이거 얼마예요?', tw: '這個多少錢？', scenario: '購物與點餐' },
+      { jp: '이걸로 주세요.', tw: '請給我這個。', scenario: '購物與點餐' },
+      { jp: '카드로 계산할 수 있어요?', tw: '可以刷卡嗎？', scenario: '購物與點餐' },
+      { jp: '좀 더 싼 거 있어요?', tw: '有更便宜的嗎？', scenario: '購物與點餐' },
+      { jp: '입어 봐도 돼요?', tw: '可以試穿嗎？', scenario: '購物與點餐' },
+      { jp: '다른 색깔도 있어요?', tw: '有其他顏色嗎？', scenario: '購物與點餐' },
+      { jp: '봉투 하나 주세요.', tw: '請給我一個袋子。', scenario: '購物與點餐' },
+      { jp: '메뉴판 좀 보여 주세요.', tw: '請給我看一下菜單。', scenario: '購物與點餐' },
+      { jp: '비빔밥 하나 주세요.', tw: '請給我一份拌飯。', scenario: '購物與點餐' },
+      { jp: '덜 맵게 해 주세요.', tw: '請做得不要太辣。', scenario: '購物與點餐' },
+      { jp: '포장해 주세요.', tw: '請幫我打包。', scenario: '購物與點餐' },
+      { jp: '계산해 주세요.', tw: '請幫我結帳。', scenario: '購物與點餐' },
+      { jp: '지하철역이 어디예요?', tw: '地鐵站在哪裡？', scenario: '交通與問路' },
+      { jp: '여기서 멀어요?', tw: '離這裡遠嗎？', scenario: '交通與問路' },
+      { jp: '걸어서 갈 수 있어요?', tw: '可以走路去嗎？', scenario: '交通與問路' },
+      { jp: '이 버스 명동에 가요?', tw: '這班公車會到明洞嗎？', scenario: '交通與問路' },
+      { jp: '다음 역에서 내려요.', tw: '我在下一站下車。', scenario: '交通與問路' },
+      { jp: '화장실이 어디에 있어요?', tw: '洗手間在哪裡？', scenario: '交通與問路' },
+      { jp: '서울역까지 가 주세요.', tw: '請載我到首爾站。', scenario: '交通與問路' },
+      { jp: '길을 잃어버렸어요.', tw: '我迷路了。', scenario: '交通與問路' }
+    ];
+    const builtinPhase5 = [
+      { jp: '오늘 날씨가 좋네요.', tw: '今天天氣真好。', scenario: '日常對話' },
+      { jp: '요즘 어떻게 지내요?', tw: '最近過得怎麼樣？', scenario: '日常對話' },
+      { jp: '만나서 반가워요.', tw: '很高興認識你。', scenario: '日常對話' },
+      { jp: '주말에 뭐 했어요?', tw: '週末做了什麼？', scenario: '日常對話' },
+      { jp: '저는 대만에서 왔어요.', tw: '我來自台灣。', scenario: '日常對話' },
+      { jp: '한국어를 조금 할 수 있어요.', tw: '我會說一點韓文。', scenario: '日常對話' },
+      { jp: '다시 한번 말해 주세요.', tw: '請再說一次。', scenario: '日常對話' },
+      { jp: '천천히 말해 주세요.', tw: '請說慢一點。', scenario: '日常對話' },
+      { jp: '오늘 정말 피곤해요.', tw: '我今天真的很累。', scenario: '日常對話' },
+      { jp: '축하해요!', tw: '恭喜你！', scenario: '日常對話' },
+      { jp: '내일 시간 있어요?', tw: '明天有空嗎？', scenario: '生活安排' },
+      { jp: '몇 시에 만날까요?', tw: '我們幾點見面？', scenario: '生活安排' },
+      { jp: '토요일에 같이 영화 볼래요?', tw: '星期六要一起看電影嗎？', scenario: '生活安排' },
+      { jp: '약속이 있어서 먼저 갈게요.', tw: '我有約，先走了。', scenario: '生活安排' },
+      { jp: '조금 늦을 것 같아요.', tw: '我可能會晚一點到。', scenario: '生活安排' },
+      { jp: '저녁에 같이 밥 먹어요.', tw: '晚上一起吃飯吧。', scenario: '生活安排' },
+      { jp: '다음 주에 다시 연락할게요.', tw: '我下週再聯絡你。', scenario: '生活安排' },
+      { jp: '회의가 세 시로 바뀌었어요.', tw: '會議改到三點了。', scenario: '生活安排' },
+      { jp: '오늘은 집에서 쉴 거예요.', tw: '今天我要在家休息。', scenario: '生活安排' },
+      { jp: '병원 예약을 했어요.', tw: '我預約了看診。', scenario: '生活安排' }
+    ];
+    function withBuiltinExamples(online, builtin) {
+      const seen = new Set(online.map(row => row.jp));
+      return [...online, ...builtin.filter(row => !seen.has(row.jp))];
+    }
+    let dynamicPhase4Data = [...builtinPhase4];
+    let dynamicPhase5Data = [...builtinPhase5];
     const studyOnlineData = { 2: [], 3: [] };
     const studyOnlineStatus = { 2: '目前顯示內建字卡；手動更新可換成線上內容', 3: '目前顯示內建字卡；手動更新可換成線上內容' };
     const studyOnlineLoading = { 2: false, 3: false };
     let exampleSource = '尚未更新';
-    const phaseNetworkStatus = { 4: '尚未更新', 5: '尚未更新' };
+    const phaseNetworkStatus = { 4: '內建例句', 5: '內建例句' };
     const phaseNetworkError = { 4: '', 5: '' };
     const hasLoadedOnlineContent = { 4: false, 5: false };
     const phaseUpdateInProgress = { 4: false, 5: false };
@@ -267,64 +313,42 @@
       renderTabs();
       switchPhase(1);
       startCountdownTimer();
-      startStudyTimer();
-      triggerNetworkUpdate();
     });
 
     function loadProgress() {
       try {
         const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
-        return { seconds: saved.seconds || {}, passed: saved.passed || {} };
+        return { passed: saved.passed || {} };
       } catch (_) {
-        return { seconds: {}, passed: {} };
+        return { passed: {} };
       }
     }
 
     function saveProgress() {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (_) {}
     }
 
     function phaseUnlocked(phase) {
       return developerMode || phase === 1 || phase === 99 || (phase >= 2 && phase <= 5 && !!progress.passed[phase - 1]);
     }
 
-    function studySeconds(phase) {
-      return Math.min(PHASE_STUDY_HOURS[phase] * 3600, Number(progress.seconds[phase]) || 0);
-    }
-
     function renderStudyStatus() {
       const status = document.getElementById('studyStatus');
       if (status && currentPhase !== 99) {
-        const required = PHASE_STUDY_HOURS[currentPhase] * 3600;
-        const studied = studySeconds(currentPhase);
-        const remaining = Math.max(0, required - studied);
-        const remainingMinutes = Math.ceil(remaining / 60);
-        const studiedHours = Math.floor(studied / 3600);
-        const studiedMinutes = Math.floor((studied % 3600) / 60);
-        status.textContent = `已學習 ${studiedHours} 小時 ${studiedMinutes} 分鐘／目標 ${PHASE_STUDY_HOURS[currentPhase]} 小時 · ` +
-          (developerMode ? '開發者模式：可立即考試' : progress.passed[currentPhase] ? '已通過測驗' : remaining ? `還需 ${Math.floor(remainingMinutes / 60)} 小時 ${remainingMinutes % 60} 分鐘才能考試` : '可參加測驗 · 通過分數 85 分');
+        status.textContent = developerMode
+          ? '開發者模式：所有階段已解鎖'
+          : progress.passed[currentPhase]
+            ? '已通過測驗 · 可隨時再次練習'
+            : '可隨時開始測驗 · 通過 85 分即解鎖下一階段';
       }
       const button = document.getElementById('phaseTestButton');
       if (button) {
         const onlineDataMissing = (currentPhase === 2 || currentPhase === 3) && studyOnlineData[currentPhase].length > 0
           && onlineQuizPool(currentPhase).length < 4
           || (currentPhase === 4 || currentPhase === 5) && onlineQuizPool(currentPhase).length < 4;
-        button.disabled = onlineDataMissing || !developerMode && studySeconds(currentPhase) < PHASE_STUDY_HOURS[currentPhase] * 3600;
+        button.disabled = onlineDataMissing;
         button.classList.toggle('opacity-50', button.disabled);
       }
-    }
-
-    function startStudyTimer() {
-      let lastTick = Date.now();
-      setInterval(() => {
-        const now = Date.now();
-        const elapsed = Math.min(2, Math.max(0, (now - lastTick) / 1000));
-        lastTick = now;
-        if (document.hidden || currentPhase === 99 || !phaseUnlocked(currentPhase) || studySeconds(currentPhase) >= PHASE_STUDY_HOURS[currentPhase] * 3600 || !document.getElementById('testModal').classList.contains('hidden')) return;
-        progress.seconds[currentPhase] = studySeconds(currentPhase) + elapsed;
-        saveProgress();
-        renderStudyStatus();
-      }, 1000);
     }
 
     function toggleDevModeModal() {
@@ -348,16 +372,11 @@
     }
 
     function updateDeveloperModeUI() {
-      const button = document.getElementById('developerButton');
       const status = document.getElementById('developerModeStatus');
       const toggle = document.getElementById('developerModeToggle');
-      button.classList.toggle('bg-emerald-100', developerMode);
-      button.classList.toggle('text-emerald-700', developerMode);
-      button.classList.toggle('border-emerald-500', developerMode);
-      button.classList.toggle('border-transparent', !developerMode);
       if (status) {
         status.textContent = developerMode
-          ? '目前開發者模式：已開啟（可略過學習時數直接考試）'
+          ? '目前開發者模式：已開啟（所有階段已解鎖）'
           : '目前開發者模式：關閉';
         status.classList.toggle('bg-emerald-50', developerMode);
         status.classList.toggle('text-emerald-800', developerMode);
@@ -369,11 +388,11 @@
 
     function renderTabs() {
       const tabs = [
-        { id: 1, name: '階段 1', desc: '字母拼音 · 30h' },
-        { id: 2, name: '階段 2', desc: '基礎單字 · 150h' },
-        { id: 3, name: '階段 3', desc: '文法句型 · 300h' },
-        { id: 4, name: '階段 4', desc: '實戰會話 · 400h' },
-        { id: 5, name: '階段 5', desc: '生活對話 · 200h' },
+        { id: 1, name: '階段 1', desc: '字母拼音' },
+        { id: 2, name: '階段 2', desc: '基礎單字' },
+        { id: 3, name: '階段 3', desc: '文法句型' },
+        { id: 4, name: '階段 4', desc: '實戰會話' },
+        { id: 5, name: '階段 5', desc: '生活對話' },
         { id: 99, name: '錯題本', desc: '弱點' }
       ];
 
@@ -392,11 +411,11 @@
       renderTabs();
 
       const phaseTitles = {
-        1: '階段 1：韓文字母拼音總表 · 30 小時',
-        2: '階段 2：累積基礎單字與發音習慣 · 150 小時',
-        3: '階段 3：攻克基礎文法、SOV句型與敬語 · 300 小時',
-        4: '階段 4：聽說讀寫全方位應用與會話 · 400 小時',
-        5: '階段 5：生活情境與綜合對話 · 200 小時',
+        1: '階段 1：韓文字母拼音總表',
+        2: '階段 2：累積基礎單字與發音習慣',
+        3: '階段 3：攻克基礎文法、SOV句型與敬語',
+        4: '階段 4：聽說讀寫全方位應用與會話',
+        5: '階段 5：生活情境與綜合對話',
         99: '錯題本：個人弱點強化複習'
       };
 
@@ -487,10 +506,6 @@
 
     async function triggerNetworkUpdate() {
       const phase = currentPhase;
-      if (phase <= 3) {
-        if (selectedExamples[phase] === null) selectExample(phase, 0, false);
-        return updateDailyVocabulary(phase);
-      }
       if (phase !== 4 && phase !== 5) return;
       if (phaseUpdateInProgress[phase]) return;
       phaseUpdateInProgress[phase] = true;
@@ -502,16 +517,16 @@
       source.textContent = '更新中';
       try {
         const examples = await fetchDailyExamples(phase);
-        if (phase === 4) dynamicPhase4Data = examples;
-        else dynamicPhase5Data = examples;
+        if (phase === 4) dynamicPhase4Data = withBuiltinExamples(examples, builtinPhase4);
+        else dynamicPhase5Data = withBuiltinExamples(examples, builtinPhase5);
         hasLoadedOnlineContent[phase] = true;
-        phaseNetworkStatus[phase] = '線上日常用語 · Tatoeba';
+        phaseNetworkStatus[phase] = '線上例句 · Tatoeba＋內建例句';
         phaseNetworkError[phase] = '';
         exampleSource = phaseNetworkStatus[phase];
       } catch (error) {
-        phaseNetworkStatus[phase] = (phase === 4 ? dynamicPhase4Data : dynamicPhase5Data).length
+        phaseNetworkStatus[phase] = hasLoadedOnlineContent[phase]
           ? '更新失敗 · 顯示上次線上資料'
-          : '更新失敗 · 請重試';
+          : '無法連線 · 顯示內建例句';
         phaseNetworkError[phase] = networkFailureText(error);
         exampleSource = phaseNetworkStatus[phase];
         console.warn(`階段 ${phase} 線上例句更新失敗：`, error);
@@ -598,7 +613,14 @@
 
     function speakWrongQuestion(index) {
       const item = getStoredWrongQuestions()[index];
-      if (item) speak(item.question);
+      if (item) speak(wrongQuestionSpeech(item));
+    }
+
+    // 測驗錯題的題目是中文句子，只朗讀「」中的韓文；手動加入的題目本身就是韓文。
+    function wrongQuestionSpeech(item) {
+      const question = String(item.question || '');
+      const quoted = question.match(/「(.+?)」/)?.[1];
+      return quoted && /[\u3131-\u318e\uac00-\ud7a3]/.test(quoted) ? quoted : question;
     }
 
     function speakStudyCard(phase, index) {
@@ -712,7 +734,7 @@
               <i class="fa-solid fa-pen-to-square"></i>
               <span>開始階段 4 會話測驗 (20 題)</span>
             </button>
-            ${dynamicPhase4Data.length ? '' : `<div class="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-600">${escapeHtml(phaseNetworkError[4] || '正在取得線上日常用語…')} 點選上方更新按鈕可重試。</div>`}
+            ${phaseNetworkError[4] ? `<p class="text-[11px] text-slate-500 px-1">${escapeHtml(phaseNetworkError[4])} 目前顯示內建例句，可點選上方更新按鈕重試。</p>` : ''}
             <div class="space-y-2">
               ${dynamicPhase4Data.map((item, index) => `
                 <div class="p-3.5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-2">
@@ -739,7 +761,7 @@
               <i class="fa-solid fa-pen-to-square"></i>
               <span>開始階段 5 日常用語測驗 (20 題)</span>
             </button>
-            ${dynamicPhase5Data.length ? '' : `<div class="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-600">${escapeHtml(phaseNetworkError[5] || '正在取得線上日常用語…')} 點選上方更新按鈕可重試。</div>`}
+            ${phaseNetworkError[5] ? `<p class="text-[11px] text-slate-500 px-1">${escapeHtml(phaseNetworkError[5])} 目前顯示內建例句，可點選上方更新按鈕重試。</p>` : ''}
             <div class="space-y-2">
               ${dynamicPhase5Data.map((item, index) => `
                 <div class="p-3.5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-2">
@@ -752,7 +774,7 @@
                   <p class="text-sm font-bold text-slate-800 leading-snug">${escapeHtml(item.jp)}</p>
                   <p class="text-xs text-slate-500">${escapeHtml(item.tw || '此句尚無中文翻譯')}</p>
                   ${item.translated ? '<p class="text-[10px] text-slate-400">中文為自動翻譯</p>' : ''}
-                  <a href="https://tatoeba.org/sentences/show/${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-indigo-600 underline">來源：Tatoeba #${escapeHtml(item.id)}</a>
+                  ${item.id ? `<a href="https://tatoeba.org/sentences/show/${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-indigo-600 underline">來源：Tatoeba #${escapeHtml(item.id)}</a>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -800,7 +822,7 @@
     }
 
     function openTestModal(phase) {
-      if (!phaseUnlocked(phase) || (!developerMode && studySeconds(phase) < PHASE_STUDY_HOURS[phase] * 3600)
+      if (!phaseUnlocked(phase)
         || ((phase === 2 || phase === 3) && studyOnlineData[phase].length > 0 && onlineQuizPool(phase).length < 4)
         || ((phase === 4 || phase === 5) && onlineQuizPool(phase).length < 4)) return;
       activeTestPhase = phase;
@@ -811,6 +833,7 @@
       testQuestions = generate20Questions(phase);
       currentQuestionIdx = 0;
       userScore = 0;
+      answerLocked = false;
 
       renderTestQuestion();
       modal.classList.remove('hidden');
@@ -872,17 +895,25 @@
           <!-- 選項按鈕 -->
           <div class="space-y-2 pt-1">
             ${q.options.map((opt, index) => `
-              <button onclick="handleAnswer(testQuestions[currentQuestionIdx].options[${index}])" class="w-full p-3.5 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 text-left transition active:scale-98 flex items-center justify-between">
+              <button data-answer-index="${index}" class="w-full p-3.5 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 text-left transition active:scale-98 flex items-center justify-between">
                 <span>${escapeHtml(opt)}</span>
                 <i class="fa-regular fa-circle text-slate-300"></i>
               </button>
             `).join('')}
           </div>
+          <p id="answerFeedback" class="text-xs font-bold min-h-5" aria-live="polite"></p>
+          <button id="nextQuestionButton" class="hidden w-full p-3 bg-indigo-600 text-white rounded-xl text-xs font-bold">下一題</button>
         </div>
       `;
+      body.querySelectorAll('[data-answer-index]').forEach(button => {
+        button.addEventListener('click', () => handleAnswer(q.options[Number(button.dataset.answerIndex)]));
+      });
+      body.querySelector('#nextQuestionButton').addEventListener('click', nextQuestion);
     }
 
     function handleAnswer(selectedOpt) {
+      if (answerLocked) return;
+      answerLocked = true;
       const q = testQuestions[currentQuestionIdx];
       if (selectedOpt === q.correctAns) {
         userScore += 5;
@@ -893,6 +924,23 @@
         });
       }
 
+      document.querySelectorAll('#modalBody [data-answer-index]').forEach(button => {
+        button.disabled = true;
+        const value = q.options[Number(button.dataset.answerIndex)];
+        if (value === q.correctAns) button.classList.add('border-emerald-500', 'bg-emerald-50');
+        else if (value === selectedOpt) button.classList.add('border-red-500', 'bg-red-50');
+      });
+      const feedback = document.getElementById('answerFeedback');
+      feedback.textContent = selectedOpt === q.correctAns ? '答對了！' : `答錯了，正確答案：${q.correctAns}`;
+      feedback.classList.add(selectedOpt === q.correctAns ? 'text-emerald-700' : 'text-red-700');
+      const next = document.getElementById('nextQuestionButton');
+      next.textContent = currentQuestionIdx === 19 ? '查看成績' : '下一題';
+      next.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (!answerLocked) return;
+      answerLocked = false;
       currentQuestionIdx++;
       if (currentQuestionIdx < 20) {
         renderTestQuestion();
@@ -932,32 +980,35 @@
     }
 
     function getStoredWrongQuestions() {
-      return JSON.parse(localStorage.getItem('kr_app_wrong_questions') || '[]');
+      try {
+        const list = JSON.parse(localStorage.getItem('kr_app_wrong_questions') || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (_) { return []; }
     }
 
     function saveWrongQuestion(item) {
       let list = getStoredWrongQuestions();
       if (!list.some(x => x.question === item.question)) {
         list.push(item);
-        localStorage.setItem('kr_app_wrong_questions', JSON.stringify(list));
+        try { localStorage.setItem('kr_app_wrong_questions', JSON.stringify(list)); } catch (_) {}
       }
     }
 
     function removeSingleWrongQuestion(index) {
       let list = getStoredWrongQuestions();
       list.splice(index, 1);
-      localStorage.setItem('kr_app_wrong_questions', JSON.stringify(list));
+      try { localStorage.setItem('kr_app_wrong_questions', JSON.stringify(list)); } catch (_) {}
       if (currentPhase === 99) renderContent();
     }
 
     function clearWrongQuestions() {
-      localStorage.removeItem('kr_app_wrong_questions');
+      try { localStorage.removeItem('kr_app_wrong_questions'); } catch (_) {}
       if (currentPhase === 99) renderContent();
     }
 
     function speak(text) {
       if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-        alert('此 Android 瀏覽器不支援語音播放。請使用最新版 Chrome，並啟用系統的文字轉語音輸出。');
+        alert('此瀏覽器不支援語音播放。請改用最新版 Chrome、Edge 或 Safari。');
         return;
       }
       const synthesis = window.speechSynthesis;
@@ -970,17 +1021,17 @@
       utterance.onerror = (event) => {
         if (event.error === 'canceled' || event.error === 'interrupted') return;
         if (event.error === 'language-unavailable' || event.error === 'voice-unavailable') {
-          alert('找不到韓文系統語音。請在 Android「文字轉語音輸出」下載韓文語音後重試。');
+          alert('找不到韓文語音。請在裝置的語音設定中下載韓文語音後重試（Android：文字轉語音輸出）。');
           return;
         }
-        alert('無法啟動語音播放。請確認 Android 的文字轉語音輸出已啟用，然後重試。');
+        alert('無法啟動語音播放。請確認裝置的語音輸出已啟用，然後重試。');
       };
       try {
         synthesis.cancel();
         if (synthesis.paused) synthesis.resume();
         synthesis.speak(utterance);
       } catch (_) {
-        alert('無法啟動語音播放。請確認 Android 的文字轉語音輸出已啟用，然後重試。');
+        alert('無法啟動語音播放。請確認裝置的語音輸出已啟用，然後重試。');
       }
     }
 
