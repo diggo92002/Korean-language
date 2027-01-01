@@ -23,6 +23,6 @@
 
 ## 其他
 
-學習進度與錯題儲存在目前瀏覽器的 `localStorage`，換裝置或清除瀏覽資料後不會同步。字型、圖示與 Tailwind 樣式使用 CDN，首次載入需要網路。
+學習進度與錯題儲存在目前瀏覽器的 `localStorage`，換裝置或清除瀏覽資料後不會同步。字型使用 Google Fonts，抓不到時改用系統字型。`styles.css`（Tailwind 3 編譯）與 `fontawesome/` 都放在本站，不靠外部 CDN；改了 `index.html` 的樣式 class 後要重新編譯：`npx tailwindcss@3 -i in.css -o styles.css --content index.html --minify`（`in.css` 內容為 `@tailwind base;@tailwind components;@tailwind utilities;`），並把 `styles.css?v=` 的數字加一。
 
 PNG 圖示已包含在版本庫；如需重新產生，請在 Windows PowerShell 執行 `./generate-icons.ps1`。
